@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yıldızların Sesi - Falcılık Uygulaması</title>
+    <style>
+        /* Genel stil tanımlamaları */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Başlık stilleri */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Tab navigasyon stilleri */
+        .tab-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #666;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        /* Tab içerik stilleri */
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form stilleri */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Sonuç kartı stilleri */
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .result-card p {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        /* Burç kartları */
+        .zodiac-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .zodiac-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .zodiac-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .zodiac-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .zodiac-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .zodiac-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Uyumluluk sonuçları */
+        .compatibility-result {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .compatibility-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .compatibility-level {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 768px) {
+            .tab-navigation {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sayfa başlığı -->
+        <div class="header">
+            <h1>🌟 Yıldızların Sesi 🌟</h1>
+            <p>Burçlar, haftalık yorumlar ve partner uyumluluğu</p>
+        </div>
+
+        <!-- Ana tab container -->
+        <div class="tab-container">
+            <!-- Tab navigasyon menüsü -->
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="zodiac" aria-selected="true">
+                    🌙 Burçlar
+                </button>
+                <button class="tab-btn" data-tab="weekly" aria-selected="false">
+                    📅 Haftalık Yorum
+                </button>
+                <button class="tab-btn" data-tab="compatibility" aria-selected="false">
+                    💕 Partner Uyumluluğu
+                </button>
+            </div>
+
+            <!-- Burçlar sekmesi -->
+            <div id="zodiac" class="tab-content active">
+                <h2>Burçlar Hakkında Bilgi</h2>
+                <p>Burcunuzu seçin ve özelliklerinizi keşfedin:</p>
+                
+                <div class="form-group">
+                    <label for="zodiacSelect">Burcunuzu Seçin:</label>
+                    <select id="zodiacSelect" aria-label="Burç seçin">
+                        <option value="">Burç Seçin</option>
+                        <option value="koc">Koç (21 Mart - 20 Nisan)</option>
+                        <option value="boga">Boğa (21 Nisan - 21 Mayıs)</option>
+                        <option value="ikizler">İkizler (22 Mayıs - 21 Haziran)</option>
+                        <option value="yengec">Yengeç (22 Haziran - 22 Temmuz)</option>
+                        <option value="aslan">Aslan (23 Temmuz - 22 Ağustos)</option>
+                        <option value="basak">Başak (23 Ağustos - 22 Eylül)</option>
+                        <option value="terazi">Terazi (23 Eylül - 22 Ekim)</option>
+                        <option value="akrep">Akrep (23 Ekim - 21 Kasım)</option>
+                        <option value="yay">Yay (22 Kasım - 21 Aralık)</option>
+                        <option value="oglak">Oğlak (22 Aralık - 20 Ocak)</option>
+                        <option value="kova">Kova (21 Ocak - 19 Şubat)</option>
+                        <option value="balik">Balık (20 Şubat - 20 Mart)</option>
+                    </select>
+                </div>
+                
+                <div id="zodiacResult"></div>
+            </div>
+
+            <!-- Haftalık yorum sekmesi -->
+            <div id="weekly" class="tab-content">
+                <h2>Haftalık Burç Yorumu</h2>
+                <p>Bu hafta için burç yorumunuzu alın:</p>
+                
+                <div class="form-group">
+                    <label for="weeklyZodiac">Burcunuzu Seçin:</label>
+                    <select id="weeklyZodiac" aria-label="Haftalık burç seçin">
+                        <option value="">Burç Seçin</option>
+                        <option value="koc">Koç</option>
+                        <option value="boga">Boğa</option>
+                        <option value="ikizler">İkizler</option>
+                        <option value="yengec">Yengeç</option>
+                        <option value="aslan">Aslan</option>
+                        <option value="basak">Başak</option>
+                        <option value="terazi">Terazi</option>
+                        <option value="akrep">Akrep</option>
+                        <option value="yay">Yay</option>
+                        <option value="oglak">Oğlak</option>
+                        <option value="kova">Kova</option>
+                        <option value="balik">Balık</option>
+                    </select>
+                </div>
+                
+                <button onclick="generateWeeklyReport()">Haftalık Yorumu Getir</button>
+                
+                <div id="weeklyResult"></div>
+            </div>
+
+            <!-- Partner uyumluluğu sekmesi -->
+            <div id="compatibility" class="tab-content">
+                <h2>Partner Uyumluluğu</h2>
+                <p>Sizin ve partnerinizin burçları arasındaki uyumluluğu öğrenin:</p>
+                
+                <div class="form-group">
+                    <label for="yourZodiac">Sizin Burcunuz:</label>
+                    <select id="yourZodiac" aria-label="Sizin burcunuz">
+                        <option value="">Burç Seçin</option>
+                        <option value="koc">Koç</option>
+                        <option value="boga">Boğa</option>
+                        <option value="ikizler">İkizler</option>
+                        <option value="yengec">Yengeç</option>
+                        <option value="aslan">Aslan</option>
+                        <option value="basak">Başak</option>
+                        <option value="terazi">Terazi</option>
+                        <option value="akrep">Akrep</option>
+                        <option value="yay">Yay</option>
+                        <option value="oglak">Oğlak</option>
+                        <option value="kova">Kova</option>
+                        <option value="balik">Balık</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="partnerZodiac">Partnerinizin Burcu:</label>
+                    <select id="partnerZodiac" aria-label="Partnerinizin burcu">
+                        <option value="">Burç Seçin</option>
+                        <option value="koc">Koç</option>
+                        <option value="boga">Boğa</option>
+                        <option value="ikizler">İkizler</option>
+                        <option value="yengec">Yengeç</option>
+                        <option value="aslan">Aslan</option>
+                        <option value="basak">Başak</option>
+                        <option value="terazi">Terazi</option>
+                        <option value="akrep">Akrep</option>
+                        <option value="yay">Yay</option>
+                        <option value="oglak">Oğlak</option>
+                        <option value="kova">Kova</option>
+                        <option value="balik">Balık</option>
+                    </select>
+                </div>
+                
+                <button onclick="calculateCompatibility()">Uyumluluğu Hesapla</button>
+                
+                <div id="compatibilityResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Burç bilgileri veritabanı
+        const zodiacData = {
+            koc: {
+                name: "Koç",
+                icon: "♈",
+                element: "Ateş",
+                dates: "21 Mart - 20 Nisan",
+                traits: ["Cesur", "Lider ruhlu", "Enerjik", "Girişken", "Hırslı"],
+                description: "Koç burcu, zodiyak çemberinin ilk işareti olarak doğal liderlerdir. Cesur, enerjik ve girişken yapıları ile öne çıkarlar. Yeni projeleri başlatmakta ustadırlar ancak bazen sabırsız olabilirler.",
+                luckyColor: "Kırmızı",
+                luckyNumber: "9"
+            },
+            boga: {
+                name: "Boğa",
+                icon: "♉",
+                element: "Toprak",
+                dates: "21 Nisan - 21 Mayıs",
+                traits: ["Güvenilir", "Sabırlı", "Pratik", "Kararlı", "Sadık"],
+                description: "Boğa burcu, istikrar ve güvenilirlik arar. Pratik yaklaşımları ve sabırlı karakterleri ile bilinirler. Maddi güvenliğe değer verirler ve kaliteli yaşamı severler.",
+                luckyColor: "Yeşil",
+                luckyNumber: "6"
+            },
+            ikizler: {
+                name: "İkizler",
+                icon: "♊",
+                element: "Hava",
+                dates: "22 Mayıs - 21 Haziran",
+                traits: ["İletişimci", "Zeki", "Meraklı", "Sosyal", "Çok yönlü"],
+                description: "İkizler burcu, iletişim konusunda çok yeteneklidir. Zeki, meraklı ve sosyal yapıları ile dikkat çekerler. Çok yönlü yeteneklere sahip olup sürekli yeni şeyler öğrenmeyi severler.",
+                luckyColor: "Sarı",
+                luckyNumber: "5"
+            },
+            yengec: {
+                name: "Yengeç",
+                icon: "♋",
+                element: "Su",
+                dates: "22 Haziran - 22 Temmuz",
+                traits: ["Duygusal", "Koruyucu", "Sezgisel", "Şefkatli", "Aile odaklı"],
+                description: "Yengeç burcu, duygusal derinliği ve sezgileri ile öne çıkar. Aile ve ev kavramlarına büyük önem verirler. Koruyucu ve şefkatli yapıları vardır.",
+                luckyColor: "Gümüş",
+                luckyNumber: "2"
+            },
+            aslan: {
+                name: "Aslan",
+                icon: "♌",
+                element: "Ateş",
+                dates: "23 Temmuz - 22 Ağustos",
+                traits: ["Gururlu", "Yaratıcı", "Cömert", "Dramatik", "Özgüvenli"],
+                description: "Aslan burcu, doğal çekicilik ve karizması ile dikkat çeker. Yaratıcı, cömert ve özgüvenli yapıları vardır. Sahne almayı ve takdir edilmeyi severler.",
+                luckyColor: "Altın",
+                luckyNumber: "8"
+            },
+            basak: {
+                name: "Başak",
+                icon: "♍",
+                element: "Toprak",
+                dates: "23 Ağustos - 22 Eylül",
+                traits: ["Detaycı", "Pratik", "Mütevazı", "Analitik", "Hizmet odaklı"],
+                description: "Başak burcu, mükemmeliyetçi yapısı ve detaylara olan dikkat ile bilinir. Pratik, analitik ve hizmet odaklı yaklaşımları vardır.",
+                luckyColor: "Lacivert",
+                luckyNumber: "3"
+            },
+            terazi: {
+                name: "Terazi",
+                icon: "♎",
+                element: "Hava",
+                dates: "23 Eylül - 22 Ekim",
+                traits: ["Dengeli", "Diplomatik", "Estetik", "Adil", "İşbirlikçi"],
+                description: "Terazi burcu, denge ve harmoni arayışı içindedir. Diplomatik yetenekleri güçlüdür ve estetik değerlere önem verirler.",
+                luckyColor: "Pembe",
+                luckyNumber: "7"
+            },
+            akrep: {
+                name: "Akrep",
+                icon: "♏",
+                element: "Su",
+                dates: "23 Ekim - 21 Kasım",
+                traits: ["Tutkulu", "Güçlü", "Gizemli", "Kararlı", "Sezgisel"],
+                description: "Akrep burcu, yoğun duygular ve güçlü sezgiler ile karakterize edilir. Tutkulu, gizemli ve son derece kararlı yapıları vardır.",
+                luckyColor: "Bordo",
+                luckyNumber: "4"
+            },
+            yay: {
+                name: "Yay",
+                icon: "♐",
+                element: "Ateş",
+                dates: "22 Kasım - 21 Aralık",
+                traits: ["Özgür", "İyimser", "Maceraperest", "Filozof", "Dürüst"],
+                description: "Yay burcu, özgürlük arayışı içinde olan maceraperest ruhlar. İyimser, dürüst ve felsefi düşünce yapıları vardır.",
+                luckyColor: "Mor",
+                luckyNumber: "9"
+            },
+            oglak: {
+                name: "Oğlak",
+                icon: "♑",
+                element: "Toprak",
+                dates: "22 Aralık - 20 Ocak",
+                traits: ["Hırslı", "Disiplinli", "Sorumlu", "Pratik", "Sabırlı"],
+                description: "Oğlak burcu, hedeflerine ulaşmak için büyük kararlılık gösterir. Disiplinli, sorumlu ve son derece sabırlı yapıları vardır.",
+                luckyColor: "Siyah",
+                luckyNumber: "10"
+            },
+            kova: {
+                name: "Kova",
+                icon: "♒",
+                element: "Hava",
+                dates: "21 Ocak - 19 Şubat",
+                traits: ["Özgün", "Bağımsız", "Vizyoner", "İnsancıl", "Yaratıcı"],
+                description: "Kova burcu, özgün ve bağımsız düşünce yapısı ile öne çıkar. Vizyoner, insancıl ve toplum yanlısı yaklaşımları vardır.",
+                luckyColor: "Turkuaz",
+                luckyNumber: "11"
+            },
+            balik: {
+                name: "Balık",
+                icon: "♓",
+                element: "Su",
+                dates: "20 Şubat - 20 Mart",
+                traits: ["Sezgisel", "Şefkatli", "Sanatsal", "Rüyacı", "Empatik"],
+                description: "Balık burcu, güçlü sezgileri ve şefkatli kalbi ile bilinir. Sanatsal yetenekleri güçlü olup rüyacı yapıları vardır.",
+                luckyColor: "Deniz Mavisi",
+                luckyNumber: "12"
+            }
+        };
+
+        // Haftalık yorum şablonları
+        const weeklyTemplates = [
+            "{burç} burcu için bu hafta {durum} geçecek. {alan} konusunda {sonuc} elde edebilirsiniz. {tavsiye}",
+            "Bu hafta {burç} burcu için {durum} bir dönem. {alan} alanında {sonuc} yaşayabilirsiniz. {tavsiye}",
+            "{burç} burçları bu hafta {durum} hissedecek. {alan} konusunda {sonuc} mümkün. {tavsiye}"
+        ];
+
+        // Yorum öğeleri
+        const weeklyElements = {
+            durum: ["parlak", "hareketli", "sakin", "verimli", "dinamik", "dengeli", "yoğun"],
+            alan: ["Aşk", "Kariyer", "Para", "Sağlık", "Aile", "Sosyal yaşam"],
+            sonuc: ["olumlu gelişmeler", "beklenmedik fırsatlar", "yeni başlangıçlar", "önemli kararlar", "pozitif değişiklikler", "başarılı sonuçlar"],
+            tavsiye: ["Sabırlı olun ve fırsatları değerlendirin.", "İletişiminize dikkat edin.", "Sezgilerinize güvenin.", "Dengeli olmaya özen gösterin.", "Yeni deneyimlere açık olun.", "Planlarınızı gözden geçirin."]
+        };
+
+        // Uyumluluk matrisi
+        const compatibilityMatrix = {
+            koc: { koc: 70, boga: 60, ikizler: 85, yengec: 45, aslan: 90, basak: 55, terazi: 80, akrep: 40, yay: 95, oglak: 50, kova: 75, balik: 35 },
+            boga: { koc: 60, boga: 80, ikizler: 45, yengec: 85, aslan: 50, basak: 90, terazi: 65, akrep: 75, yay: 35, oglak: 95, kova: 40, balik: 70 },
+            ikizler: { koc: 85, boga: 45, ikizler: 70, yengec: 55, aslan: 80, basak: 60, terazi: 90, akrep: 50, yay: 75, oglak: 40, kova: 95, balik: 65 },
+            yengec: { koc: 45, boga: 85, ikizler: 55, yengec: 80, aslan: 65, basak: 75, terazi: 50, akrep: 95, yay: 40, oglak: 70, kova: 35, balik: 90 },
+            aslan: { koc: 90, boga: 50, ikizler: 80, yengec: 65, aslan: 75, basak: 45, terazi: 85, akrep: 60, yay: 95, oglak: 55, kova: 80, balik: 40 },
+            basak: { koc: 55, boga: 90, ikizler: 60, yengec: 75, aslan: 45, basak: 80, terazi: 70, akrep: 85, yay: 50, oglak: 95, kova: 65, balik: 75 },
+            terazi: { koc: 80, boga: 65, ikizler: 90, yengec: 50, aslan: 85, basak: 70, terazi: 75, akrep: 55, yay: 80, oglak: 60, kova: 90, balik: 45 },
+            akrep: { koc: 40, boga: 75, ikizler: 50, yengec: 95, aslan: 60, basak: 85, terazi: 55, akrep: 80, yay: 45, oglak: 70, kova: 35, balik: 90 },
+            yay: { koc: 95, boga: 35, ikizler: 75, yengec: 40, aslan: 95, basak: 50, terazi: 80, akrep: 45, yay: 70, oglak: 55, kova: 85, balik: 60 },
+            oglak: { koc: 50, boga: 95, ikizler: 40, yengec: 70, aslan: 55, basak: 95, terazi: 60, akrep: 70, yay: 55, oglak: 80, kova: 45, balik: 75 },
+            kova: { koc: 75, boga: 40, ikizler: 95, yengec: 35, aslan: 80, basak: 65, terazi: 90, akrep: 35, yay: 85, oglak: 45, kova: 75, balik: 55 },
+            balik: { koc: 35, boga: 70, ikizler: 65, yengec: 90, aslan: 40, basak: 75, terazi: 45, akrep: 90, yay: 60, oglak: 75, kova: 55, balik: 80 }
+        };
+
+        // Tab değiştirme fonksiyonu (düzeltildi: event.target güvenli kullanım)
+        function showTab(tabName) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+            });
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Bulunan butonu aktif yap
+            const targetButton = document.querySelector(`[data-tab="${tabName}"]`);
+            if (targetButton) {
+                targetButton.classList.add('active');
+                targetButton.setAttribute('aria-selected', 'true');
+            }
+
+            const targetContent = document.getElementById(tabName);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+        }
+
+        // Inline onclick'ten kurtulmak için event delegation
+        document.addEventListener('click', function(e) {
+            const tabButton = e.target.closest('[data-tab]');
+            if (tabButton) {
+                const tabName = tabButton.getAttribute('data-tab');
+                showTab(tabName);
+            }
+        });
+
+        // Burç bilgisini gösterme fonksiyonu
+        function showZodiacInfo() {
+            const selectedZodiac = document.getElementById('zodiacSelect').value;
+            const resultDiv = document.getElementById('zodiacResult');
+            
+            if (!selectedZodiac) {
+                resultDiv.innerHTML = '';
+                return;
+            }
+            
+            const zodiac = zodiacData[selectedZodiac];
+            
+            resultDiv.innerHTML = `
+                <div class="result-card">
+                    <h3>${zodiac.icon} ${zodiac.name} Burcu</h3>
+                    <p><strong>Tarih Aralığı:</strong> ${zodiac.dates}</p>
+                    <p><strong>Element:</strong> ${zodiac.element}</p>
+                    <p><strong>Özellikler:</strong> ${zodiac.traits.join(', ')}</p>
+                    <p><strong>Açıklama:</strong> ${zodiac.description}</p>
+                    <p><strong>Şanslı Renk:</strong> ${zodiac.luckyColor}</p>
+                    <p><strong>Şanslı Sayı:</strong> ${zodiac.luckyNumber}</p>
+                </div>
+            `;
+        }
+
+        // Haftalık yorum oluşturma fonksiyonu
+        function generateWeeklyReport() {
+            const selectedZodiac = document.getElementById('weeklyZodiac').value;
+            const resultDiv = document.getElementById('weeklyResult');
+            
+            if (!selectedZodiac) {
+                alert('Lütfen burcunuzu seçin!');
+                return;
+            }
+            
+            const zodiac = zodiacData[selectedZodiac];
+            
+            // Rastgele yorum oluştur
+            const template = weeklyTemplates[Math.floor(Math.random() * weeklyTemplates.length)];
+            const durum = weeklyElements.durum[Math.floor(Math.random() * weeklyElements.durum.length)];
+            const alan = weeklyElements.alan[Math.floor(Math.random() * weeklyElements.alan.length)];
+            const sonuc = weeklyElements.sonuc[Math.floor(Math.random() * weeklyElements.sonuc.length)];
+            const tavsiye = weeklyElements.tavsiye[Math.floor(Math.random() * weeklyElements.tavsiye.length)];
+            
+            const weeklyComment = template
+                .replace('{burç}', zodiac.name)
+                .replace('{durum}', durum)
+                .replace('{alan}', alan)
+                .replace('{sonuc}', sonuc)
+                .replace('{tavsiye}', tavsiye);
+            
+            // Tarih hesaplaması için yeni Date objesi (bugünkü hatayı düzelt)
+            const today = new Date();
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay() + 1);
+            const weekEnd = new Date(today);
+            weekEnd.setDate(today.getDate() - today.getDay() + 7);
+            
+            resultDiv.innerHTML = `
+                <div class="result-card">
+                    <h3>${zodiac.icon} ${zodiac.name} Burcu - Haftalık Yorum</h3>
+                    <p><strong>Tarih:</strong> ${weekStart.toLocaleDateString('tr-TR')} - ${weekEnd.toLocaleDateString('tr-TR')}</p>
+                    <p>${weeklyComment}</p>
+                    <p><strong>Şanslı Renginiz:</strong> ${zodiac.luckyColor}</p>
+                    <p><strong>Şanslı Sayınız:</strong> ${zodiac.luckyNumber}</p>
+                </div>
+            `;
+        }
+
+        // Partner uyumluluğu hesaplama fonksiyonu
+        function calculateCompatibility() {
+            const yourZodiac = document.getElementById('yourZodiac').value;
+            const partnerZodiac = document.getElementById('partnerZodiac').value;
+            const resultDiv = document.getElementById('compatibilityResult');
+            
+            if (!yourZodiac || !partnerZodiac) {
+                alert('Lütfen her iki burcu da seçin!');
+                return;
+            }
+            
+            const yourZodiacData = zodiacData[yourZodiac];
+            const partnerZodiacData = zodiacData[partnerZodiac];
+            const compatibilityScore = compatibilityMatrix[yourZodiac][partnerZodiac];
+            
+            let compatibilityLevel = '';
+            let compatibilityDescription = '';
+            let compatibilityColor = '';
+            
+            if (compatibilityScore >= 80) {
+                compatibilityLevel = 'Mükemmel Uyum';
+                compatibilityDescription = 'Harika bir çift! Birbirinizi çok iyi tamamlıyorsunuz. Bu ilişki uzun vadeli başarı için büyük potansiyele sahip.';
+                compatibilityColor = '#4CAF50';
+            } else if (compatibilityScore >= 65) {
+                compatibilityLevel = 'Çok İyi Uyum';
+                compatibilityDescription = 'Birbirinizle uyumlu bir çiftsiniz. Küçük farklılıklarınız ilişkinizi daha da zenginleştirebilir.';
+                compatibilityColor = '#8BC34A';
+            } else if (compatibilityScore >= 50) {
+                compatibilityLevel = 'Orta Uyum';
+                compatibilityDescription = 'İyi bir denge kurabilirsiniz. Birbirinizi anlama konusunda biraz daha çaba göstermeniz gerekebilir.';
+                compatibilityColor = '#FF9800';
+            } else if (compatibilityScore >= 35) {
+                compatibilityLevel = 'Zor Uyum';
+                compatibilityDescription = 'Farklılıklarınız ilişkinizi zorlayabilir. Ancak karşılıklı anlayış ile bu zorlukları aşabilirsiniz.';
+                compatibilityColor = '#FF5722';
+            } else {
+                compatibilityLevel = 'Çok Zor Uyum';
+                compatibilityDescription = 'Çok farklı karakterlersiniz. İlişkinizin başarılı olması için ekstra sabır ve anlayış gerekecek.';
+                compatibilityColor = '#F44336';
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="result-card">
+                    <div class="compatibility-result">
+                        <h3>${yourZodiacData.icon} ${yourZodiacData.name} & ${partnerZodiacData.icon} ${partnerZodiacData.name}</h3>
+                        <div class="compatibility-score" style="color: ${compatibilityColor}">${compatibilityScore}%</div>
+                        <div class="compatibility-level" style="color: ${compatibilityColor}">${compatibilityLevel}</div>
+                        <p>${compatibilityDescription}</p>
+                        
+                        <div style="margin-top: 20px; text-align: left;">
+                            <h4>Burç Özellikleriniz:</h4>
+                            <p><strong>${yourZodiacData.name}:</strong> ${yourZodiacData.traits.slice(0, 3).join(', ')}</p>
+                            <p><strong>${partnerZodiacData.name}:</strong> ${partnerZodiacData.traits.slice(0, 3).join(', ')}</p>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <p><strong>İlişki Tavsiyesi:</strong> ${getRelationshipAdvice(compatibilityScore)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // İlişki tavsiyesi fonksiyonu
+        function getRelationshipAdvice(score) {
+            const adviceList = [
+                "Birbirinizin farklılıklarını kabul edin ve bunları güçlü yön olarak görün.",
+                "İletişimi güçlü tutun ve birbirinizi dinlemeyi unutmayın.",
+                "Ortak hobiler ve aktiviteler bularak birlikte zaman geçirin.",
+                "Birbirinize karşı sabırlı olun ve anlayış gösterin.",
+                "Güven temelinde güçlü bir ilişki kurmaya odaklanın.",
+                "Birbirinizin kişisel alanlarına saygı gösterin.",
+                "Problemleri birlikte çözme konusunda işbirliği yapın.",
+                "Romantizmi ve sürprizi ilişkinizde canlı tutun."
+            ];
+            
+            return adviceList[Math.floor(Math.random() * adviceList.length)];
+        }
+
+        // Sayfa yüklendiğinde çalışacak fonksiyon
+        document.addEventListener('DOMContentLoaded', function() {
+            // Başlangıçta burçlar sekmesi aktif
+            showTab('zodiac');
+
+            // `onchange` eventi ekle
+            document.getElementById('zodiacSelect').addEventListener('change', showZodiacInfo);
+
+            // Rastgele motivasyon mesajı göster
+            const motivationMessages = [
+                "Yıldızlar sizin için parlıyor! ✨",
+                "Bugün harika bir gün olacak! 🌟",
+                "Enerjiniz yüksek, başarıya odaklanın! ⭐",
+                "İç sesinizi dinleyin, doğru yolu gösterecek! 🔮",
+                "Pozitif düşünün, evren size destek oluyor! 🌙"
+            ];
+            
+            setTimeout(() => {
+                const randomMessage = motivationMessages[Math.floor(Math.random() * motivationMessages.length)];
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    animation: slideIn 0.5s ease-out;
+                    cursor: pointer;
+                `;
+                messageDiv.innerHTML = randomMessage;
+                
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+                document.body.appendChild(messageDiv);
+                
+                messageDiv.addEventListener('click', () => {
+                    messageDiv.style.animation = 'slideOut 0.5s ease-out';
+                    setTimeout(() => messageDiv.remove(), 500);
+                });
+                
+                setTimeout(() => {
+                    if (messageDiv.parentNode) {
+                        messageDiv.style.animation = 'slideOut 0.5s ease-out';
+                        setTimeout(() => messageDiv.remove(), 500);
+                    }
+                }, 5000);
+            }, 3000);
+        });
+
+        // Klavye kısayolları
+        document.addEventListener('keydown', function(event) {
+            if (event.altKey) {
+                switch(event.code) {
+                    case 'Digit1':
+                        event.preventDefault();
+                        showTab('zodiac');
+                        break;
+                    case 'Digit2':
+                        event.preventDefault();
+                        showTab('weekly');
+                        break;
+                    case 'Digit3':
+                        event.preventDefault();
+                        showTab('compatibility');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

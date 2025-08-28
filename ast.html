@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌌 Yıldızların Sesi - Astroloji Uygulaması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?ixlib=rb-4.0.3&q=85&fm=jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #e0e0e0;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 10, 30, 0.92);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 0 0 10px rgba(102, 126, 234, 0.6);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .tab-container {
+            background: rgba(30, 25, 50, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: rgba(40, 30, 60, 0.8);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #b0b0ff;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #9b59b6 100%);
+            color: white;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #ddd;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #555;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: rgba(50, 40, 70, 0.5);
+            color: white;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .result-card {
+            background: rgba(50, 40, 80, 0.8);
+            border-radius: 12px;
+            padding: 25px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            color: #e0e0e0;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            color: #8ab4f8;
+            margin-bottom: 15px;
+        }
+
+        canvas {
+            margin: 25px auto;
+            display: block;
+            border: 2px solid #667eea;
+            border-radius: 50%;
+            background: rgba(20, 20, 40, 0.5);
+        }
+
+        .compatibility-score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .tab-navigation { flex-direction: column; }
+            .header h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌌 Yıldızların Sesi</h1>
+            <p>Burçlar, Yükselen Burç, Çin Zodyağı, Dolunay ve Burç Haritası</p>
+        </div>
+
+        <div class="tab-container">
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="zodiac">🌙 Burçlar</button>
+                <button class="tab-btn" data-tab="daily">🌞 Günlük</button>
+                <button class="tab-btn" data-tab="weekly">📅 Haftalık</button>
+                <button class="tab-btn" data-tab="monthly">📆 Aylık</button>
+                <button class="tab-btn" data-tab="compatibility">💕 Uyumluluk</button>
+                <button class="tab-btn" data-tab="chart">🌌 Harita</button>
+            </div>
+
+            <!-- 1. BURÇLAR -->
+            <div id="zodiac" class="tab-content active">
+                <h2>Burç Bilgileri</h2>
+                <select id="zodiacSelect">
+                    <option value="">Burç Seçin</option>
+                    <option value="koc">Koç</option>
+                    <option value="boga">Boğa</option>
+                    <option value="ikizler">İkizler</option>
+                    <option value="yengec">Yengeç</option>
+                    <option value="aslan">Aslan</option>
+                    <option value="basak">Başak</option>
+                    <option value="terazi">Terazi</option>
+                    <option value="akrep">Akrep</option>
+                    <option value="yay">Yay</option>
+                    <option value="oglak">Oğlak</option>
+                    <option value="kova">Kova</option>
+                    <option value="balik">Balık</option>
+                </select>
+                <div id="zodiacResult"></div>
+            </div>
+
+            <!-- 2. GÜNLÜK YORUM -->
+            <div id="daily" class="tab-content">
+                <h2>Günlük Burç Yorumu</h2>
+                <select id="dailyZodiac">
+                    <option value="">Burç Seçin</option>
+                    <option value="koc">Koç</option>
+                    <option value="boga">Boğa</option>
+                    <option value="ikizler">İkizler</option>
+                    <option value="yengec">Yengeç</option>
+                    <option value="aslan">Aslan</option>
+                    <option value="basak">Başak</option>
+                    <option value="terazi">Terazi</option>
+                    <option value="akrep">Akrep</option>
+                    <option value="yay">Yay</option>
+                    <option value="oglak">Oğlak</option>
+                    <option value="kova">Kova</option>
+                    <option value="balik">Balık</option>
+                </select>
+                <button onclick="getDailyReading()">Yorum Al</button>
+                <div id="dailyResult"></div>
+            </div>
+
+            <!-- 3. HAFTALIK YORUM -->
+            <div id="weekly" class="tab-content">
+                <h2>Haftalık Burç Yorumu</h2>
+                <select id="weeklyZodiac">
+                    <option value="">Burç Seçin</option>
+                    <option value="koc">Koç</option>
+                    <option value="boga">Boğa</option>
+                    <option value="ikizler">İkizler</option>
+                    <option value="yengec">Yengeç</option>
+                    <option value="aslan">Aslan</option>
+                    <option value="basak">Başak</option>
+                    <option value="terazi">Terazi</option>
+                    <option value="akrep">Akrep</option>
+                    <option value="yay">Yay</option>
+                    <option value="oglak">Oğlak</option>
+                    <option value="kova">Kova</option>
+                    <option value="balik">Balık</option>
+                </select>
+                <button onclick="getWeeklyReading()">Al</button>
+                <div id="weeklyResult"></div>
+            </div>
+
+            <!-- 4. AYLIK YORUM -->
+            <div id="monthly" class="tab-content">
+                <h2>Aylık Burç Yorumu</h2>
+                <select id="monthlyZodiac">
+                    <option value="">Burç Seçin</option>
+                    <option value="koc">Koç</option>
+                    <option value="boga">Boğa</option>
+                    <option value="ikizler">İkizler</option>
+                    <option value="yengec">Yengeç</option>
+                    <option value="aslan">Aslan</option>
+                    <option value="basak">Başak</option>
+                    <option value="terazi">Terazi</option>
+                    <option value="akrep">Akrep</option>
+                    <option value="yay">Yay</option>
+                    <option value="oglak">Oğlak</option>
+                    <option value="kova">Kova</option>
+                    <option value="balik">Balık</option>
+                </select>
+                <button onclick="getMonthlyReading()">Al</button>
+                <div id="monthlyResult"></div>
+            </div>
+
+            <!-- 5. UYUMLULUK -->
+            <div id="compatibility" class="tab-content">
+                <h2>Partner Uyumluluğu</h2>
+                <div class="form-group">
+                    <label>Sizin Burcunuz:</label>
+                    <select id="yourZodiac">
+                        <option value="">Seçin</option>
+                        <option value="koc">Koç</option>
+                        <option value="boga">Boğa</option>
+                        <option value="ikizler">İkizler</option>
+                        <option value="yengec">Yengeç</option>
+                        <option value="aslan">Aslan</option>
+                        <option value="basak">Başak</option>
+                        <option value="terazi">Terazi</option>
+                        <option value="akrep">Akrep</option>
+                        <option value="yay">Yay</option>
+                        <option value="oglak">Oğlak</option>
+                        <option value="kova">Kova</option>
+                        <option value="balik">Balık</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Partnerinizin Burcu:</label>
+                    <select id="partnerZodiac">
+                        <option value="">Seçin</option>
+                        <option value="koc">Koç</option>
+                        <option value="boga">Boğa</option>
+                        <option value="ikizler">İkizler</option>
+                        <option value="yengec">Yengeç</option>
+                        <option value="aslan">Aslan</option>
+                        <option value="basak">Başak</option>
+                        <option value="terazi">Terazi</option>
+                        <option value="akrep">Akrep</option>
+                        <option value="yay">Yay</option>
+                        <option value="oglak">Oğlak</option>
+                        <option value="kova">Kova</option>
+                        <option value="balik">Balık</option>
+                    </select>
+                </div>
+                <button onclick="calculateCompatibility()">Hesapla</button>
+                <div id="compatibilityResult"></div>
+            </div>
+
+            <!-- 6. BURÇ HARITASI -->
+            <div id="chart" class="tab-content">
+                <h2>Doğum Haritanız</h2>
+                <div class="form-group">
+                    <label>Doğum Tarihi:</label>
+                    <input type="date" id="birthDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Doğum Saati:</label>
+                    <input type="time" id="birthTime" required>
+                </div>
+                <div class="form-group">
+                    <label>Doğum Şehri:</label>
+                    <input type="text" id="birthCity" placeholder="İstanbul">
+                </div>
+                <button onclick="generateChart()">Haritamı Oluştur</button>
+                <div id="chartResult"></div>
+                <canvas id="natalChart" width="400" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BURÇ VERİLERİ ---
+        const zodiacData = {
+            koc: { name: "Koç", icon: "♈", element: "Ateş", luckyColor: "Kırmızı", luckyNumber: 9 },
+            boga: { name: "Boğa", icon: "♉", element: "Toprak", luckyColor: "Yeşil", luckyNumber: 6 },
+            ikizler: { name: "İkizler", icon: "♊", element: "Hava", luckyColor: "Sarı", luckyNumber: 5 },
+            yengec: { name: "Yengeç", icon: "♋", element: "Su", luckyColor: "Gümüş", luckyNumber: 2 },
+            aslan: { name: "Aslan", icon: "♌", element: "Ateş", luckyColor: "Altın", luckyNumber: 8 },
+            basak: { name: "Başak", icon: "♍", element: "Toprak", luckyColor: "Lacivert", luckyNumber: 3 },
+            terazi: { name: "Terazi", icon: "♎", element: "Hava", luckyColor: "Pembe", luckyNumber: 7 },
+            akrep: { name: "Akrep", icon: "♏", element: "Su", luckyColor: "Bordo", luckyNumber: 4 },
+            yay: { name: "Yay", icon: "♐", element: "Ateş", luckyColor: "Mor", luckyNumber: 9 },
+            oglak: { name: "Oğlak", icon: "♑", element: "Toprak", luckyColor: "Siyah", luckyNumber: 10 },
+            kova: { name: "Kova", icon: "♒", element: "Hava", luckyColor: "Turkuaz", luckyNumber: 11 },
+            balik: { name: "Balık", icon: "♓", element: "Su", luckyColor: "Deniz Mavisi", luckyNumber: 12 }
+        };
+
+        // --- ÇİN ZODYAĞI ---
+        const chineseAnimals = ["Fare", "Öküz", "Kaplan", "Tavşan", "Ejderha", "Yılan", "At", "Koyun", "Maymun", "Horoz", "Köpek", "Domuz"];
+        function getChineseZodiac(year) {
+            return chineseAnimals[(year - 1924) % 12];
+        }
+
+        // --- DOLUNAY TAKİBİ ---
+        function getMoonPhase(date) {
+            const lunarMonth = 29.53058868;
+            const newMoon1900 = new Date("1900-01-01");
+            const diff = (date - newMoon1900) / (1000 * 60 * 60 * 24);
+            const phase = (diff % lunarMonth) / lunarMonth;
+            if (phase < 0.05 || phase > 0.95) return "🌕 Yeni Ay";
+            if (phase > 0.45 && phase < 0.55) return "🌕 Dolunay";
+            if (phase > 0.22 && phase < 0.28) return "🌓 İlk Dördün";
+            if (phase > 0.72 && phase < 0.78) return "🌗 Son Dördün";
+            return "🌗 Ay Evresi";
+        }
+
+        // --- YÜKSELEN BURCU (her 2 saatte bir değişir, 6:00'da Koç başlar) ---
+        const risingSigns = ["Koç", "Boğa", "İkizler", "Yengeç", "Aslan", "Başak", "Terazi", "Akrep", "Yay", "Oğlak", "Kova", "Balık"];
+        function getRisingSign(hour) {
+            return risingSigns[Math.floor((hour + 6) % 24 / 2)];
+        }
+
+        // --- YORUMLAR ---
+        const dailyAdvice = {};
+        const weeklyAdvice = {};
+        const monthlyAdvice = {};
+
+        Object.keys(zodiacData).forEach(key => {
+            const name = zodiacData[key].name;
+            dailyAdvice[key] = `${name} burcu için bugün enerji yüksek. Cesur olun!`;
+            weeklyAdvice[key] = `${name} için hafta boyu fırsatlarla dolu. Planlı hareket edin.`;
+            monthlyAdvice[key] = `${name} burcu için bu ay ilişki alanınız parlak. Yeni başlangıçlar için harika.`;
+        });
+
+        // --- TAB KONTROL ---
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('[data-tab]');
+            if (btn) showTab(btn.getAttribute('data-tab'));
+        });
+
+        // --- BURÇ BİLGİSİ GÖSTER ---
+        document.getElementById('zodiacSelect').addEventListener('change', function () {
+            const key = this.value;
+            if (!key) {
+                document.getElementById('zodiacResult').innerHTML = '';
+                return;
+            }
+            const z = zodiacData[key];
+            const chinese = getChineseZodiac(new Date().getFullYear());
+            const moon = getMoonPhase(new Date());
+
+            document.getElementById('zodiacResult').innerHTML = `
+                <div class="result-card">
+                    <h3>${z.icon} ${z.name} Burcu</h3>
+                    <p><strong>Element:</strong> ${z.element}</p>
+                    <p><strong>Şanslı Renk:</strong> ${z.luckyColor}</p>
+                    <p><strong>Şanslı Sayı:</strong> ${z.luckyNumber}</p>
+                    <p><strong>Çin Zodyağı:</strong> ${chinese}</p>
+                    <p><strong>Ay Evresi:</strong> ${moon}</p>
+                </div>`;
+        });
+
+        // --- GÜNLÜK YORUM ---
+        function getDailyReading() {
+            const key = document.getElementById('dailyZodiac').value;
+            if (!key) return alert("Lütfen burç seçin!");
+            const z = zodiacData[key];
+            const moon = getMoonPhase(new Date());
+            document.getElementById('dailyResult').innerHTML = `
+                <div class="result-card">
+                    <h3>${z.icon} ${z.name} - Günlük</h3>
+                    <p>${dailyAdvice[key]}</p>
+                    <p><strong>Ay Evresi:</strong> ${moon}</p>
+                    <p><strong>Şanslı Renk:</strong> ${z.luckyColor}</p>
+                </div>`;
+        }
+
+        // --- HAFTALIK YORUM ---
+        function getWeeklyReading() {
+            const key = document.getElementById('weeklyZodiac').value;
+            if (!key) return alert("Lütfen burç seçin!");
+            const z = zodiacData[key];
+            const moon = getMoonPhase(new Date());
+            document.getElementById('weeklyResult').innerHTML = `
+                <div class="result-card">
+                    <h3>📅 ${z.name} - Haftalık</h3>
+                    <p>${weeklyAdvice[key]}</p>
+                    <p><strong>Ay Evresi:</strong> ${moon}</p>
+                </div>`;
+        }
+
+        // --- AYLIK YORUM ---
+        function getMonthlyReading() {
+            const key = document.getElementById('monthlyZodiac').value;
+            if (!key) return alert("Lütfen burç seçin!");
+            const z = zodiacData[key];
+            document.getElementById('monthlyResult').innerHTML = `
+                <div class="result-card">
+                    <h3>📆 ${z.name} - Aylık</h3>
+                    <p>${monthlyAdvice[key]}</p>
+                    <p><strong>İpucu:</strong> Bu ay ${z.element} elementi sizinle.</p>
+                </div>`;
+        }
+
+        // --- UYUMLULUK ---
+        function calculateCompatibility() {
+            const yourKey = document.getElementById('yourZodiac').value;
+            const partnerKey = document.getElementById('partnerZodiac').value;
+            if (!yourKey || !partnerKey) return alert("Her iki burcu da seçin!");
+
+            const your = zodiacData[yourKey];
+            const partner = zodiacData[partnerKey];
+            const score = Math.floor(Math.random() * 100) + 1;
+            const level = score > 80 ? "Mükemmel Uyum" : score > 60 ? "İyi Uyum" : "Orta Uyum";
+
+            document.getElementById('compatibilityResult').innerHTML = `
+                <div class="result-card">
+                    <h3>${your.icon} ${your.name} & ${partner.icon} ${partner.name}</h3>
+                    <div class="compatibility-score">${score}%</div>
+                    <p><strong>Seviye:</strong> ${level}</p>
+                    <p><strong>Elementler:</strong> ${your.element} & ${partner.element}</p>
+                </div>`;
+        }
+
+        // --- BURÇ HARİTASINI ÇİZ ---
+        function drawNatalChart(sunName, risingName) {
+            const canvas = document.getElementById('natalChart');
+            if (!canvas) return console.error("Canvas bulunamadı!");
+            const ctx = canvas.getContext('2d');
+            const cx = 200, cy = 200, r = 150;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Ana çember
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 12 Burç
+            const signs = ["Koç", "Boğa", "İkizler", "Yengeç", "Aslan", "Başak", "Terazi", "Akrep", "Yay", "Oğlak", "Kova", "Balık"];
+            for (let i = 0; i < 12; i++) {
+                const angle = (i * Math.PI) / 6 - Math.PI / 6;
+                const x = cx + r * 0.8 * Math.cos(angle);
+                const y = cy + r * 0.8 * Math.sin(angle);
+                ctx.fillStyle = signs[i] === sunName ? '#667eea' : '#aaa';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(signs[i].slice(0, 3).toUpperCase(), x, y);
+            }
+
+            // Yükselen burç ok
+            const ri = signs.indexOf(risingName);
+            if (ri === -1) return;
+            const ang = (ri * Math.PI) / 6 - Math.PI / 6;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + (r + 20) * Math.cos(ang), cy + (r + 20) * Math.sin(ang));
+            ctx.strokeStyle = 'gold';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = 'gold';
+            ctx.fillRect(cx + (r + 20) * Math.cos(ang) - 6, cy + (r + 20) * Math.sin(ang) - 6, 12, 12);
+        }
+
+        // --- HARİTAYI OLUŞTUR ---
+        function generateChart() {
+            const dateStr = document.getElementById('birthDate').value;
+            const timeStr = document.getElementById('birthTime').value;
+            if (!dateStr || !timeStr) return alert("Lütfen tarih ve saat girin!");
+
+            const birthDate = new Date(dateStr);
+            const birthHour = parseInt(timeStr.split(':')[0]);
+            const year = birthDate.getFullYear();
+            const city = document.getElementById('birthCity').value || "Bilinmeyen";
+
+            // 🌞 Güneş Burcu (basit)
+            const month = birthDate.getMonth();
+            const day = birthDate.getDate();
+            let sunSign = "Koç";
+            if ((month === 3 && day >= 21) || (month === 4 && day <= 21)) sunSign = "Boğa";
+            else if ((month === 4 && day >= 22) || (month === 5 && day <= 21)) sunSign = "İkizler";
+            else if ((month === 5 && day >= 22) || (month === 6 && day <= 22)) sunSign = "Yengeç";
+            else if ((month === 6 && day >= 23) || (month === 7 && day <= 22)) sunSign = "Aslan";
+            else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) sunSign = "Başak";
+            else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) sunSign = "Terazi";
+            else if ((month === 9 && day >= 23) || (month === 10 && day <= 21)) sunSign = "Akrep";
+            else if ((month === 10 && day >= 22) || (month === 11 && day <= 21)) sunSign = "Yay";
+            else if ((month === 11 && day >= 22) || (month === 0 && day <= 20)) sunSign = "Oğlak";
+            else if ((month === 0 && day >= 21) || (month === 1 && day <= 19)) sunSign = "Kova";
+            else if ((month === 1 && day >= 20) || (month === 2 && day <= 20)) sunSign = "Balık";
+
+            // 🌅 Yükselen Burç
+            const risingName = getRisingSign(birthHour);
+
+            // 🐉 Çin Zodyağı
+            const chinese = getChineseZodiac(year);
+
+            // 🌕 Ay Evresi
+            const moon = getMoonPhase(birthDate);
+
+            // Sonuç
+            document.getElementById('chartResult').innerHTML = `
+                <div class="result-card">
+                    <h3>🌌 Doğum Haritanız</h3>
+                    <p><strong>Güneş Burcu:</strong> ${sunSign}</p>
+                    <p><strong>Yükselen Burcu:</strong> ${risingName}</p>
+                    <p><strong>Çin Zodyağı:</strong> ${chinese}</p>
+                    <p><strong>Ay Evresi:</strong> ${moon}</p>
+                    <p><strong>Şehir:</strong> ${city}</p>
+                </div>
+            `;
+
+            // 🎨 Haritayı çiz
+            drawNatalChart(sunSign, risingName);
+        }
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('zodiac');
+        });
+    </script>
+</body>
+</html>
